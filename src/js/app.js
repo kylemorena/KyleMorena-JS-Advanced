@@ -31,7 +31,6 @@ firebase.analytics();
 
 //#region Variables
 const waqiToken = process.env.WAQI_Token;
-const mapboxToken = process.env.MAPBOX_Token;
 const search = document.getElementById('search');
 const yourPos = document.getElementById('yourPosId');
 const listContainer = document.getElementById('unorderListId');
@@ -81,7 +80,7 @@ const showPosition = (lat,lon) =>{
         widget.addEventListener('click', widgetSelected);
       }
     })
-    loadMap(waqiToken,mapboxToken,sLat,sLon,range,cardContainer,widgetContainer,listContainer,widgetSelected);
+    loadMap(waqiToken,sLat,sLon,range,cardContainer,widgetContainer,listContainer,widgetSelected);
   }).catch(error=>console.log(`showPosition error: ${error}`))
 }
 const successCallback = (pos) =>{
@@ -128,7 +127,7 @@ search.onkeyup = (e) => { // .onkeyup trigger the key .target.value return the k
     e.preventDefault();
     const dati = loadApiWaqi.search(e.target.value,waqiToken);
     dati.then(res => {
-    loadMap(waqiToken,mapboxToken,res[0].station.geo[0],res[0].station.geo[1],range,cardContainer,widgetContainer,listContainer,widgetSelected);
+    loadMap(waqiToken,res[0].station.geo[0],res[0].station.geo[1],range,cardContainer,widgetContainer,listContainer,widgetSelected);
     const gelocalizedFeed = loadApiWaqi.getCityFeed(res[0].station.url,waqiToken);
     gelocalizedFeed.then(res=>{
       cityTitle.innerHTML = res.city.name;
@@ -163,7 +162,7 @@ function listSelected(){
       outputHtml.card(res,cardContainer);
     })
     //after I got the api about stations positions using loadApiWaqi.mapQueries I put load them on the map 
-    await loadMap(waqiToken,mapboxToken,latlng[0],latlng[1],range,cardContainer,widgetContainer,listContainer,widgetSelected);
+    await loadMap(waqiToken,latlng[0],latlng[1],range,cardContainer,widgetContainer,listContainer,widgetSelected);
     //also put them on widget
     if(res.length>0){
       outputHtml.widget(res,widgetContainer);
@@ -195,7 +194,7 @@ function widgetSelected(){
     outputHtml.card(res,cardContainer);
     const feedRes = res;
     stations.then(res=>{
-      loadMap(waqiToken,mapboxToken,latlng[0],latlng[1],range,cardContainer,widgetContainer,listContainer,widgetSelected);
+      loadMap(waqiToken,latlng[0],latlng[1],range,cardContainer,widgetContainer,listContainer,widgetSelected);
       outputHtml.widget(res && res.length ? res : feedRes,widgetContainer);
       //when refreshed I need that the new ones have their click event
       const widgetItems = widgetContainer.querySelectorAll("a");

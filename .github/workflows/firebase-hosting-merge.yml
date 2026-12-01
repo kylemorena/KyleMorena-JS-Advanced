@@ -21,7 +21,6 @@ jobs:
       # dotenv-webpack legge il file .env: lo creiamo dai secrets
       - run: |
           echo "WAQI_Token=${{ secrets.WAQI_TOKEN }}" > .env
-          echo "MAPBOX_Token=${{ secrets.MAPBOX_TOKEN }}" >> .env
       - run: npm run build
       # firebase-tools (usato dal deploy) richiede Node 20+
       - uses: actions/setup-node@v4

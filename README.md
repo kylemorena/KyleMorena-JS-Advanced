@@ -25,7 +25,7 @@
 ### :white_check_mark: Prerequisiti
 - Node.js: https://nodejs.org/it/
 - Air Quality Open Data Platform API Token: https://aqicn.org/data-platform/token/#/
-- Mapbox access token: https://account.mapbox.com/access-tokens/
+- Map tiles: OpenStreetMap (no token needed)
    - Se non sei registrato ti manderanno l'email con il token di accesso API
    
 ---

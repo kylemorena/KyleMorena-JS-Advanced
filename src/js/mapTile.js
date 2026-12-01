@@ -6,18 +6,16 @@ import triangleSvg from '../img/svg/triangle.svg';
 import '../../node_modules/leaflet/dist/leaflet.js';
 
 var map = null;
-export default function loadMap(waqiToken,mapboxToken,lat,lon,range,cardContainer,widgetContainer,listContainer,widgetSelected){
+export default function loadMap(waqiToken,lat,lon,range,cardContainer,widgetContainer,listContainer,widgetSelected){
   'use strict';
   if(map!=undefined){
     map.remove();
   }
   map  =  L.map('mapid').fitBounds([[lat+range,lon+range],[lat-range,lon-range]]);
-  L.tileLayer(`https://api.mapbox.com/styles/v1/{id}/tiles/{z}/{x}/{y}?access_token=${mapboxToken}`,{
-    attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Imagery © <a href="https://www.mapbox.com/">Mapbox</a>',
-    maxZoom: 18,
-    id: 'mapbox/streets-v11',
-    tileSize: 512,
-    zoomOffset: -1
+  // OpenStreetMap tiles: free, no account or token needed
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19
   }).on('load',mapInfo).addTo(map);  
   map.on('moveend', mapInfo);
   function mapInfo(){
