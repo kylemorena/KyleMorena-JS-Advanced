@@ -35,7 +35,8 @@ module.exports = {
       template: 'src/index.html',
       filename: 'index.html',
       favicon:'./src/img/svg/KM_logo.svg',
-      chunks:['app']
+      chunks:['app'],
+      hash: true // aggiunge ?<hash> a js/css: il browser scarica sempre la versione nuova
     }), // aggiunge i tag <script> nel file oltre a crearlo automaticamente index.html in automatico
     new CleanWebpackPlugin(),//cancella in automatica quello che non ci serve
     new MiniCssExtractPlugin({filename:'css/[name].css'}),
