@@ -44,6 +44,13 @@ let range = 0.1; //diventerà un prompt
 
 //#region  onLoad
 window.addEventListener('load', () => {
+  // Show the IP-based station right away, so the section is filled even
+  // while the browser is still asking for location permission.
+  loadApiWaqi.getCityFeed('here',waqiToken).then(res=>{
+    if(!gotPrecisePosition && res && res.city && res.city.geo){
+      showPosition(res.city.geo[0],res.city.geo[1]);
+    }
+  });
   navigator.geolocation.getCurrentPosition(successCallback, errorCallback,options);
   const tableData = loadApi.qualityLevels();
   tableData.then(res=>{
@@ -53,33 +60,37 @@ window.addEventListener('load', () => {
 //#endregion
 
 //#region  getCurrPos onLoad
-const successCallback = (pos) =>{
-  const crd = pos.coords;
-  const bounds = `${crd.latitude+range},${crd.longitude+range},${crd.latitude-range},${crd.longitude-range}`;
-  const currPos = loadApiWaqi.geoLatLon(`${crd.latitude};${crd.longitude}`,waqiToken);
+let gotPrecisePosition = false;
+
+// Fill title, card, widgets and map for the station nearest to lat/lon.
+// The nearest station can be far away (WAQI has few stations in some
+// countries), so the map and widgets are centred on the station itself.
+const showPosition = (lat,lon) =>{
+  const currPos = loadApiWaqi.geoLatLon(`${lat};${lon}`,waqiToken);
   currPos.then(posRes=>{ //the posRes = position of geoLatLon Api
     outputHtml.card(posRes,cardContainer);
     cityTitle.innerHTML = posRes.city.name;
+    const [sLat,sLon] = posRes.city.geo;
+    const bounds = `${sLat+range},${sLon+range},${sLat-range},${sLon-range}`;
     const stations = loadApiWaqi.mapQueries(bounds,waqiToken,posRes.city.geo);
     stations.then(res=>{
-      outputHtml.widget(res,widgetContainer);
+      // no stations in the area: show the nearest station as the widget
+      outputHtml.widget(res && res.length ? res : posRes,widgetContainer);
       const widgetItems = widgetContainer.querySelectorAll("a");
       for (let widget of widgetItems) {
-        widget.addEventListener('click', widgetSelected); 
+        widget.addEventListener('click', widgetSelected);
       }
     })
-    loadMap(waqiToken,mapboxToken,crd.latitude,crd.longitude,range,cardContainer,widgetContainer,listContainer,widgetSelected);
-  })
+    loadMap(waqiToken,mapboxToken,sLat,sLon,range,cardContainer,widgetContainer,listContainer,widgetSelected);
+  }).catch(error=>console.log(`showPosition error: ${error}`))
 }
-// If geolocation is denied, unavailable or times out, fall back to the
-// station WAQI picks from the visitor's IP so the page is never empty.
+const successCallback = (pos) =>{
+  gotPrecisePosition = true;
+  showPosition(pos.coords.latitude,pos.coords.longitude);
+}
+// Denied, unavailable or timed out: the IP-based station shown on load stays.
 const errorCallback = (error)=>{
-  console.warn(`Geolocation unavailable (${error.message}), using IP-based location`);
-  loadApiWaqi.getCityFeed('here',waqiToken).then(res=>{
-    if(res && res.city && res.city.geo){
-      successCallback({coords:{latitude:res.city.geo[0],longitude:res.city.geo[1]}});
-    }
-  });
+  console.warn(`Geolocation unavailable (${error.message}), showing IP-based location`);
 }
 const options = {
   enableHighAccuracy: false,
@@ -182,9 +193,10 @@ function widgetSelected(){
     const bounds = `${latlng[0]+range},${latlng[1]+range},${latlng[0]-range},${latlng[1]-range}`;
     const stations = loadApiWaqi.mapQueries(bounds,waqiToken,latlng);
     outputHtml.card(res,cardContainer);
+    const feedRes = res;
     stations.then(res=>{
       loadMap(waqiToken,mapboxToken,latlng[0],latlng[1],range,cardContainer,widgetContainer,listContainer,widgetSelected);
-      outputHtml.widget(res,widgetContainer);
+      outputHtml.widget(res && res.length ? res : feedRes,widgetContainer);
       //when refreshed I need that the new ones have their click event
       const widgetItems = widgetContainer.querySelectorAll("a");
       for (let widget of widgetItems) {

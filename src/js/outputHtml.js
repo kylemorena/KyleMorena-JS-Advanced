@@ -68,22 +68,13 @@ const outputHtml = {
       const date = (match.time.iso==null)?match.aqiDescription.value : new Date(match.time.iso); 
       if(match.aqi=='-'){ match.aqi = '';}
       if(match.aqiDescription.value!='Not available'){
-        switch(match.iaqi!=null){
-          case match.iaqi.t===undefined:
-            match.iaqi['t'] = {'v': "no data"};
-            break;
-          case match.iaqi.p===undefined:
-            match.iaqi['p'] = {'v': "no data"};
-            break;
-          case match.iaqi.h===undefined:
-            match.iaqi['h'] = {'v': "no data"};
-            break;
-          case match.iaqi.w===undefined:
-            match.iaqi['w'] = {'v': "no data"};
-            break;
-          default:
-              console.log("Ci sono tutti i dati");
-        }
+        // fill every missing value (the old switch only fixed the first one)
+        match.iaqi = match.iaqi || {};
+        ['t','p','h','w'].forEach(key=>{
+          if(match.iaqi[key]===undefined){
+            match.iaqi[key] = {'v': "no data"};
+          }
+        });
         cardContainer.innerHTML = `
         <div class="card rounded-sm border-0 text-center card-height">
           <div class="card-header bg-transparent border-light">
