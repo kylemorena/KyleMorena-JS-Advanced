@@ -71,12 +71,20 @@ const successCallback = (pos) =>{
     loadMap(waqiToken,mapboxToken,crd.latitude,crd.longitude,range,cardContainer,widgetContainer,listContainer,widgetSelected);
   })
 }
+// If geolocation is denied, unavailable or times out, fall back to the
+// station WAQI picks from the visitor's IP so the page is never empty.
 const errorCallback = (error)=>{
-  console.error(error)
+  console.warn(`Geolocation unavailable (${error.message}), using IP-based location`);
+  loadApiWaqi.getCityFeed('here',waqiToken).then(res=>{
+    if(res && res.city && res.city.geo){
+      successCallback({coords:{latitude:res.city.geo[0],longitude:res.city.geo[1]}});
+    }
+  });
 }
 const options = {
-  enableHighAccuracy: true,
-  timeout: 5000
+  enableHighAccuracy: false,
+  timeout: 15000,
+  maximumAge: 600000
 };
 //#endregion
 
@@ -122,7 +130,8 @@ search.onkeyup = (e) => { // .onkeyup trigger the key .target.value return the k
   }
 }
 window.onclick = (e) =>{
-  if(e.path[3]!=listContainer){
+  // event.path was removed from Chrome; check containment instead
+  if(!listContainer.contains(e.target)){
     listContainer.style.display = "none";
     listContainer.innerHTML = '';
   }

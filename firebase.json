@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "site": "airpollution-kylemorena",
+    "public": "airpollution",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}
